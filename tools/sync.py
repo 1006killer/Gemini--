@@ -526,13 +526,18 @@ def check_size_guard() -> int:
     return total
 
 
-def run_git(args: list[str]) -> subprocess.CompletedProcess[str]:
+def run_git(args: list[str], timeout: int = 120) -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GCM_INTERACTIVE"] = "never"
     return subprocess.run(
         ["git", "-C", str(REPO_ROOT), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
+        env=env,
+        timeout=timeout,
     )
 
 
@@ -554,12 +559,20 @@ def git_commit_and_push() -> tuple[bool, str]:
     if push_res.returncode == 0:
         return True, "推送成功 (origin/main)"
 
-    # Try PAT fallback if auth failed
+    # Fallback 1: use ~/.git-credentials via credential.helper=store
+    store_push = run_git(["-c", "credential.helper=", "-c", "credential.helper=store", "push", "-u", "origin", "main"])
+    if store_push.returncode == 0:
+        return True, "推送成功 (store 凭据)"
+
+    # Fallback 2: Try PAT from env or gh
     pat = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not pat:
-        gh_res = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True)
-        if gh_res.returncode == 0 and gh_res.stdout.strip():
-            pat = gh_res.stdout.strip()
+        try:
+            gh_res = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
+            if gh_res.returncode == 0 and gh_res.stdout.strip():
+                pat = gh_res.stdout.strip()
+        except Exception:
+            pass
 
     if pat:
         remote_url = run_git(["remote", "get-url", "origin"]).stdout.strip()
@@ -570,7 +583,7 @@ def git_commit_and_push() -> tuple[bool, str]:
                 return True, "推送成功 (PAT 重试成功)"
             return False, f"PAT 推送失败: {pat_push.stderr.strip()}"
 
-    return False, f"git push 失败: {push_res.stderr.strip()}"
+    return False, f"git push 失败: {store_push.stderr.strip() or push_res.stderr.strip()}"
 
 
 def main() -> int:
