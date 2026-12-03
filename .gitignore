@@ -1,0 +1,54 @@
+# 严禁散装媒体文件入库（只允许 media/**/*.zip）
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+*.tiff
+*.ico
+*.svg
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.flv
+*.wmv
+*.m4v
+*.mp3
+*.wav
+*.m4a
+
+# 严禁原始对话日志入库（必须经脚本脱敏后导出为 Markdown）
+*.jsonl
+
+# 缓存、依赖与虚拟环境
+.cache/
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# 模型与数据库文件
+*.onnx
+*.pak
+*.db
+*.sqlite
+*.sqlite3
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# 本地凭证与临时文件
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*.tmp
+*.log
+tools/.sync_state.json

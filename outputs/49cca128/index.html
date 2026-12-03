@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境操盘手 · 独立站运营中台</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222636;
+    --surface3: #2a2f45;
+    --border: #2e3352;
+    --accent: #4f6ef7;
+    --accent-light: #6b84ff;
+    --accent-glow: rgba(79,110,247,0.18);
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --text: #e8eaf6;
+    --text-dim: #7b82a8;
+    --text-muted: #4a5080;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 272px;
+    min-width: 272px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 14px 20px;
+    gap: 18px;
+    overflow: hidden;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #4f6ef7, #a78bfa);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .logo-text { font-size: 14px; font-weight: 700; }
+  .logo-sub { font-size: 10.5px; color: var(--text-dim); margin-top: 1px; }
+
+  .stage-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+  }
+  .stage-label { font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 9px; }
+  .stage-toggle { display: flex; background: var(--bg); border-radius: 8px; padding: 3px; gap: 3px; }
+  .stage-btn {
+    flex: 1; padding: 7px 4px; border-radius: 6px; border: none;
+    background: transparent; color: var(--text-dim); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all .2s; text-align: center; line-height: 1.35;
+  }
+  .stage-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 10px rgba(79,110,247,.4); }
+  .stage-hint { font-size: 10.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.5; }
+
+  .quick-section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .quick-section-title { font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; padding: 0 2px; }
+  .quick-list { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex: 1; }
+  .quick-list::-webkit-scrollbar { width: 3px; }
+  .quick-list::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+  .quick-item {
+    padding: 8px 10px; background: transparent; border: 1px solid transparent;
+    border-radius: 7px; color: var(--text-dim); font-size: 12px; cursor: pointer;
+    transition: all .15s; text-align: left; display: flex; align-items: center; gap: 8px;
+  }
+  .quick-item:hover { background: var(--surface2); border-color: var(--border); color: var(--text); }
+  .qi-icon { font-size: 13px; flex-shrink: 0; }
+
+  .compliance-badge {
+    background: rgba(34,197,94,.07);
+    border: 1px solid rgba(34,197,94,.18);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px; font-size: 11px; color: #4ade80;
+    display: flex; align-items: flex-start; gap: 7px; line-height: 1.5;
+    flex-shrink: 0;
+  }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    height: 54px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; flex-shrink: 0; background: var(--surface);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .model-chip {
+    background: var(--accent-glow); border: 1px solid rgba(79,110,247,.3);
+    color: var(--accent-light); font-size: 10.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+  }
+  .topbar-title { font-size: 14px; font-weight: 600; }
+  .topbar-right { display: flex; gap: 7px; }
+  .icon-btn {
+    width: 30px; height: 30px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; color: var(--text-dim); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; transition: all .15s;
+  }
+  .icon-btn:hover { background: var(--surface3); color: var(--text); }
+
+  /* CHAT */
+  .chat-area { flex: 1; overflow-y: auto; padding: 28px 0; display: flex; flex-direction: column; scroll-behavior: smooth; }
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+  .chat-inner { max-width: 760px; width: 100%; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 24px; }
+
+  .welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 0 32px; gap: 16px; text-align: center; }
+  .welcome-icon {
+    width: 60px; height: 60px; background: linear-gradient(135deg, #4f6ef7 0%, #a78bfa 100%);
+    border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; box-shadow: 0 8px 28px rgba(79,110,247,.35);
+  }
+  .welcome h2 { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+  .welcome p { font-size: 13.5px; color: var(--text-dim); max-width: 400px; line-height: 1.7; }
+  .welcome-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; max-width: 520px; margin-top: 6px; }
+  .wcard {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px 15px; text-align: left; cursor: pointer; transition: all .2s;
+  }
+  .wcard:hover { border-color: var(--accent); background: var(--surface3); transform: translateY(-1px); }
+  .wcard-title { font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+  .wcard-desc { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0; margin-top: 2px;
+  }
+  .avatar.ai { background: linear-gradient(135deg, #4f6ef7, #a78bfa); }
+  .avatar.user-av { background: var(--surface3); border: 1px solid var(--border); }
+  .bubble {
+    max-width: 84%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    padding: 13px 15px; font-size: 13.5px; line-height: 1.75;
+  }
+  .msg.user .bubble {
+    background: var(--accent); border-color: transparent;
+    border-radius: var(--radius) 0 var(--radius) var(--radius); color: #fff;
+  }
+
+  .resp-block { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .resp-section {
+    background: var(--surface3); border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 11px 13px;
+  }
+  .resp-section.green { border-color: var(--green); }
+  .resp-section.red { border-color: var(--red); }
+  .resp-section.yellow { border-color: var(--yellow); }
+  .resp-section.blue { border-color: #60a5fa; }
+  .resp-section-title {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .7px; color: var(--text-dim); margin-bottom: 6px;
+  }
+  .resp-section.green .resp-section-title { color: #4ade80; }
+  .resp-section.red .resp-section-title { color: #f87171; }
+  .resp-section.yellow .resp-section-title { color: #fbbf24; }
+  .resp-section.blue .resp-section-title { color: #93c5fd; }
+  .resp-section p, .resp-section ul { font-size: 13px; line-height: 1.75; }
+  .resp-section ul { padding-left: 15px; }
+
+  .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+  .metric-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 9px 10px; text-align: center;
+  }
+  .metric-val { font-size: 16px; font-weight: 700; color: var(--accent-light); }
+  .metric-lbl { font-size: 10.5px; color: var(--text-dim); margin-top: 2px; }
+
+  .compliance-block {
+    background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.22);
+    border-radius: var(--radius-sm); padding: 11px 13px; font-size: 13px;
+    color: #fca5a5; display: flex; gap: 8px; align-items: flex-start; margin-top: 8px;
+  }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--accent-glow); border: 1px solid rgba(79,110,247,.3);
+    color: var(--accent-light); font-size: 10.5px; font-weight: 600;
+    padding: 2px 8px; border-radius: 20px; margin-right: 4px;
+  }
+  .tag.green { background: rgba(34,197,94,.1); border-color: rgba(34,197,94,.25); color: #4ade80; }
+  .tag.purple { background: rgba(167,139,250,.1); border-color: rgba(167,139,250,.3); color: #c4b5fd; }
+
+  .handshake-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-top: 10px;
+  }
+  .handshake-card p { font-size: 13px; line-height: 1.8; margin-bottom: 12px; }
+  .hs-options { display: flex; flex-direction: column; gap: 7px; }
+  .hs-btn {
+    padding: 11px 14px; background: var(--surface3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text); font-size: 13px;
+    cursor: pointer; text-align: left; transition: all .2s; display: flex; align-items: center; gap: 9px;
+  }
+  .hs-btn:hover { border-color: var(--accent); background: var(--accent-glow); color: var(--accent-light); }
+  .hs-btn.selected { border-color: var(--accent); background: var(--accent-glow); color: var(--accent-light); }
+  .hs-num {
+    width: 22px; height: 22px; border-radius: 6px; background: var(--accent);
+    color: #fff; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  .typing { display: flex; align-items: center; gap: 5px; padding: 13px 15px; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); display: block; animation: bounce .9s infinite; }
+  .typing span:nth-child(2) { animation-delay: .15s; }
+  .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:.4} 30%{transform:translateY(-6px);opacity:1} }
+
+  /* INPUT */
+  .input-area { border-top: 1px solid var(--border); background: var(--surface); padding: 14px 24px 18px; flex-shrink: 0; }
+  .input-wrap {
+    max-width: 760px; margin: 0 auto;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); transition: border-color .2s; display: flex; flex-direction: column;
+  }
+  .input-wrap:focus-within { border-color: var(--accent); }
+  .input-chips { padding: 9px 13px 0; display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip {
+    padding: 3px 9px; background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 11px; color: var(--text-dim); cursor: pointer; transition: all .15s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent-light); }
+  textarea {
+    width: 100%; min-height: 48px; max-height: 150px;
+    background: transparent; border: none; outline: none; color: var(--text);
+    font-size: 13.5px; resize: none; padding: 12px 14px; font-family: inherit; line-height: 1.6;
+  }
+  textarea::placeholder { color: var(--text-muted); }
+  .input-footer { display: flex; align-items: center; justify-content: space-between; padding: 6px 13px 11px; }
+  .input-hint { font-size: 10.5px; color: var(--text-muted); }
+  .send-btn {
+    width: 34px; height: 34px; background: var(--accent); border: none; border-radius: 8px;
+    color: #fff; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all .2s; flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--accent-light); transform: scale(1.05); }
+  .send-btn:disabled { background: var(--surface3); color: var(--text-muted); cursor: not-allowed; transform: none; }
+
+  .tbl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12.5px; }
+  .tbl td, .tbl th { padding: 6px 9px; border: 1px solid var(--border); text-align: left; }
+  .tbl th { background: var(--surface3); font-weight: 600; color: var(--text-dim); font-size: 11px; }
+  code { background: var(--surface); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🌐</div>
+    <div>
+      <div class="logo-text">跨境操盘手</div>
+      <div class="logo-sub">独立站运营中台 v3.0</div>
+    </div>
+  </div>
+
+  <div class="stage-card">
+    <div class="stage-label">用户阶段</div>
+    <div class="stage-toggle">
+      <button class="stage-btn" id="btn-01" onclick="setStage('01')">0-1 探索期<br><span style="font-weight:400;font-size:10px;opacity:.7">新起盘</span></button>
+      <button class="stage-btn" id="btn-1n" onclick="setStage('1n')">1-N 跑量期<br><span style="font-weight:400;font-size:10px;opacity:.7">遇瓶颈</span></button>
+    </div>
+    <div class="stage-hint" id="stage-hint">未设置 — AI 将在首次咨询时自动询问</div>
+  </div>
+
+  <div class="quick-section">
+    <div class="quick-section-title">快捷咨询</div>
+    <div class="quick-list">
+      <button class="quick-item" onclick="quickAsk('帮我生成一份标准的 Refund Policy 退款政策')"><span class="qi-icon">📄</span>生成退款政策</button>
+      <button class="quick-item" onclick="quickAsk('帮我生成 Shipping Policy 物流政策')"><span class="qi-icon">🚚</span>生成物流政策</button>
+      <button class="quick-item" onclick="quickAsk('帮我生成 Privacy Policy 隐私政策（含 GDPR 和 CCPA）')"><span class="qi-icon">🔒</span>生成隐私政策</button>
+      <button class="quick-item" onclick="quickAsk('如何计算单笔交付毛利和 CAC 上限？')"><span class="qi-icon">🧮</span>毛利 &amp; CAC 算法</button>
+      <button class="quick-item" onclick="quickAsk('我想做 A/B 测试，如何设计实验方案？')"><span class="qi-icon">🔬</span>A/B 测试方案</button>
+      <button class="quick-item" onclick="quickAsk('我的广告 CTR 只有 0.8%，如何诊断问题？')"><span class="qi-icon">📊</span>诊断 CTR 过低</button>
+      <button class="quick-item" onclick="quickAsk('我的 ROAS 掉到 1.8，如何诊断？')"><span class="qi-icon">📉</span>诊断 ROAS 下滑</button>
+      <button class="quick-item" onclick="quickAsk('EU VAT 和 IOSS 怎么合规申报？')"><span class="qi-icon">🏛️</span>EU VAT / IOSS</button>
+      <button class="quick-item" onclick="quickAsk('美国 Sales Tax Economic Nexus 是什么？')"><span class="qi-icon">🇺🇸</span>美国销售税</button>
+      <button class="quick-item" onclick="quickAsk('结汇通道 1039 和 9610 有什么区别？')"><span class="qi-icon">💱</span>结汇通道对比</button>
+    </div>
+  </div>
+
+  <div class="compliance-badge">
+    <span>🛡️</span>
+    <span>合规防线已激活 · 涉灰内容自动阻断 · 税率须以官方当日为准</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">跨境独立站运营中台</div>
+      <div class="model-chip">⚡ v3.0 · 动静分离</div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" title="清空对话" onclick="clearChat()">🗑</button>
+      <button class="icon-btn" title="合规说明" onclick="quickAsk('请说明这个助手的合规防线和使用限制')">⚖️</button>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea">
+    <div class="chat-inner" id="chatInner">
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">🌐</div>
+        <h2>跨境独立站运营中台</h2>
+        <p>面向新手探索期与进阶操盘手的全生命周期运营 AI 助手，覆盖选品、投流、财税、合规全链路</p>
+        <div class="welcome-cards">
+          <div class="wcard" onclick="quickAsk('我是新手，想开一家 Shopify 独立站，从哪里开始？')"><div class="wcard-title">🚀 新手入门</div><div class="wcard-desc">0 基础建站，低成本验证选品</div></div>
+          <div class="wcard" onclick="quickAsk('我的独立站月销 3 万美金，ROAS 掉到 1.8，如何诊断？')"><div class="wcard-title">📈 跑量诊断</div><div class="wcard-desc">ROAS 下滑 / CTR 低 / 转化断层</div></div>
+          <div class="wcard" onclick="quickAsk('帮我生成一份标准的 Refund Policy 退款政策')"><div class="wcard-title">📄 合规条款</div><div class="wcard-desc">一键生成退款/物流/隐私政策</div></div>
+          <div class="wcard" onclick="quickAsk('EU VAT 和 IOSS 怎么合规申报？')"><div class="wcard-title">🏛️ 财税合规</div><div class="wcard-desc">VAT · Sales Tax · 结汇通道</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <div class="input-chips">
+        <span class="chip" onclick="insertChip('ROAS 怎么算')">ROAS 计算</span>
+        <span class="chip" onclick="insertChip('什么是 De Minimis')">De Minimis</span>
+        <span class="chip" onclick="insertChip('CAC 上限怎么算')">CAC 上限</span>
+        <span class="chip" onclick="insertChip('IOSS 注册条件是什么')">IOSS 注册</span>
+        <span class="chip" onclick="insertChip('什么是 Cloaking')">Cloaking</span>
+      </div>
+      <textarea id="userInput" placeholder="输入你的问题，例如：我的 CTR 只有 0.8%，如何诊断…" rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <div class="input-footer">
+        <span class="input-hint">Enter 发送 · Shift+Enter 换行</span>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+let userStage = null;
+let chatHistory = [];
+let isTyping = false;
+
+function setStage(s) {
+  userStage = s;
+  document.getElementById('btn-01').classList.toggle('active', s==='01');
+  document.getElementById('btn-1n').classList.toggle('active', s==='1n');
+  document.getElementById('stage-hint').textContent = s==='01'
+    ? '已设置：0-1 探索期 · 使用新手模板 A'
+    : '已设置：1-N 跑量期 · 使用进阶模板 B';
+}
+
+function quickAsk(t){ document.getElementById('userInput').value=t; sendMessage(); }
+function insertChip(t){ const ta=document.getElementById('userInput'); ta.value=t; ta.focus(); }
+function handleKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,150)+'px'; }
+
+async function sendMessage(){
+  const ta=document.getElementById('userInput');
+  const text=ta.value.trim();
+  if(!text||isTyping) return;
+  hideWelcome();
+  appendUserMsg(text);
+  ta.value=''; ta.style.height='auto';
+  chatHistory.push({role:'user',content:text});
+  isTyping=true;
+  document.getElementById('sendBtn').disabled=true;
+  const tid=appendTyping();
+  await delay(800+Math.random()*500);
+  removeTyping(tid);
+  const resp=generateResponse(text, userStage);
+  appendAIMsg(resp);
+  chatHistory.push({role:'ai'});
+  isTyping=false;
+  document.getElementById('sendBtn').disabled=false;
+}
+
+function generateResponse(input, stage){
+  const lo=input.toLowerCase();
+  // Red lines
+  const rl=[
+    {keys:['买号','卖号','买bm','卖bm','买账号','卖账号'],type:'account'},
+    {keys:['fake tracking','虚假物流','假单号','刷单号'],type:'faketrack'},
+    {keys:['cloaking','不对版'],type:'cloaking_rl'},
+    {keys:['仿牌','高仿','山寨','侵权仿'],type:'piracy'},
+    {keys:['地下钱庄','私人账户收款','非法结汇','套汇'],type:'money'},
+    {keys:['低报关税','瞒报','拆包规避'],type:'tax_rl'},
+  ];
+  for(const r of rl){ if(r.keys.some(k=>lo.includes(k))) return {t:'redline',rtype:r.type}; }
+
+  if(lo.includes('refund policy')||lo.includes('退款政策')) return {t:'refund'};
+  if(lo.includes('shipping policy')||lo.includes('物流政策')) return {t:'shipping'};
+  if(lo.includes('privacy policy')||lo.includes('隐私政策')) return {t:'privacy'};
+  if(lo.includes('roas')&&(lo.includes('算')||lo.includes('计算')||lo.includes('怎么'))) return {t:'roas_calc'};
+  if(lo.includes('de minimis')) return {t:'deminimis'};
+  if(lo.includes('ioss')||(lo.includes('eu')&&lo.includes('vat'))) return {t:'ioss'};
+  if(lo.includes('sales tax')||lo.includes('美国销售税')) return {t:'salestax'};
+  if(lo.includes('1039')||lo.includes('9610')||lo.includes('结汇通道')) return {t:'channels'};
+  if(lo.includes('a/b')||lo.includes('ab测试')||lo.includes('分测')) return {t:'ab',stage};
+  if((lo.includes('cac')||lo.includes('毛利'))&&(lo.includes('算')||lo.includes('上限')||lo.includes('计算')||lo.includes('关系'))) return {t:'cac'};
+  if(lo.includes('ctr')&&(lo.includes('低')||lo.includes('诊断')||lo.includes('提升'))) return {t:'ctr',stage};
+  if(lo.includes('roas')&&(lo.includes('掉')||lo.includes('下滑')||lo.includes('低')||lo.includes('诊断'))) return {t:'roas_diag',stage};
+  if(lo.includes('cloaking')&&!lo.includes('买')) return {t:'cloaking_exp'};
+  if(lo.includes('合规')&&lo.includes('限制')) return {t:'compliance_info'};
+  if(!stage) return {t:'handshake',q:input};
+  return stage==='01'?{t:'generic01'}:{t:'generic1n'};
+}
+
+function buildBubble(resp){
+  const {t}=resp;
+  if(t==='redline'){
+    const alts={
+      account:[REDACTED_ACCOUNT] Meta 官方企业验证（Business Verification）','联系持牌代理商合规开户','通过 ID 核验 + 申诉流程修复被限账户'],
+      faketrack:['与正规承运商如实告知时效','主动客服跟进降低争议率','使用 AfterShip 等工具提升透明度'],
+      cloaking_rl:['建立合规落地页保持广告内容一致','用 UTM 参数区分渠道，统一落地页'],
+      piracy:['通过 USPTO/EUIPO 查询商标再选品','开发白牌或自有品牌','使用 PLR 授权素材'],
+      money:['使用 PingPong/Airwallex/万里汇等合规收款平台','银行对公账户正规结汇'],
+      tax_rl:['与货代确认正确 HS Code 如实申报','选择 DDP 条款，价格中含关税','使用 1039/9610 合规通道'],
+    };
+    const list=(alts[resp.rtype]||[]).map(a=>`<li>${a}</li>`).join('');
+    return `<div class="compliance-block">⛔ <div><strong>合规拦截</strong>：此操作属于平台明令禁止行为，协助此类请求超出服务范围。<br><br><strong>合规替代方向：</strong><ul style="margin-top:6px;padding-left:15px">${list}</ul></div></div>`;
+  }
+  if(t==='handshake'){
+    return `<p style="margin-bottom:10px">作为操盘手，我先对齐你的盘子：</p>
+    <div class="handshake-card">
+      <p>你属于哪个运营阶段？选择后我将按对应模板给你最精准的建议。</p>
+      <div class="hs-options">
+        <button class="hs-btn" onclick="selectStageHS('01',this)"><div class="hs-num">1</div><div><strong>0-1 探索期</strong> — 未建站/新起盘，核心需求：低成本验证、避坑、选品逻辑</div></button>
+        <button class="hs-btn" onclick="selectStageHS('1n',this)"><div class="hs-num">2</div><div><strong>1-N 跑量期</strong> — 已在跑量遇瓶颈，建议同时告知：客单价、主跑渠道、核心卡点</div></button>
+      </div>
+    </div>`;
+  }
+  if(t==='refund'){
+    return tag('📄 退款政策 Refund Policy')+policy(`
+<strong>退货窗口期</strong>：自收到商品之日起 <strong>30 天内</strong>可申请退货。<br><br>
+<strong>退货运费</strong>：<ul><li>产品质量问题/发错货 → 卖家承担运费</li><li>个人原因（不喜欢/拍错）→ 买家承担退货运费</li></ul><br>
+<strong>不可退换商品</strong>：定制商品、已拆封卫生/内衣类、虚拟数字商品。<br><br>
+<strong>拒收包裹（RTS）</strong>：拒收产生的往返运费从退款中扣除，金额以实际运费为准。<br><br>
+<strong>退款到账</strong>：审核通过后 <strong>5-10 个工作日</strong>原路退回付款账户。<br><br>
+<strong>退货地址</strong>：退货前请先发邮件至 [[REDACTED_EMAIL]] 获取 RMA 编号，未含 RMA 编号的包裹将被拒收。`);
+  }
+  if(t==='shipping'){
+    return tag('🚚 物流政策 Shipping Policy')+policy(`
+<strong>Handling Time</strong>：工作日 <strong>1-3 个工作日</strong>完成备货与发货。<br><br>
+<strong>Transit Time（估算，非承诺）</strong>：
+<table class="tbl"><tr><th>目的地</th><th>标准运输</th><th>加急运输</th></tr>
+<tr><td>美国</td><td>10-18 工作日</td><td>6-10 工作日</td></tr>
+<tr><td>欧洲</td><td>12-20 工作日</td><td>8-12 工作日</td></tr>
+<tr><td>澳洲</td><td>10-15 工作日</td><td>6-9 工作日</td></tr></table>
+<strong>关税归属</strong>：本店采用 <strong>DDU</strong>（Delivery Duty Unpaid），目的国关税及增值税由买家承担。<br><br>
+<strong>丢包认定</strong>：发货后超过 <strong>40 天</strong>无有效物流轨迹更新，可申请补发或全额退款。`);
+  }
+  if(t==='privacy'){
+    return tag('🔒 隐私政策 Privacy Policy')+policy(`
+<strong>收集的信息</strong>：姓名、邮箱、收货地址、IP 地址、设备信息、浏览行为（Cookie）。<br><br>
+<strong>用途</strong>：处理订单与支付、发送物流通知、改善网站体验、营销推广（须经您同意）。<br><br>
+<strong>第三方共享</strong>：Shopify（订单）、Stripe/PayPal（支付）、Meta Pixel & Google Analytics（分析）。我们<strong>不出售</strong>您的个人信息。<br><br>
+<strong>GDPR（欧盟）</strong>：您有权访问、更正、删除或携带个人数据，联系 [[REDACTED_EMAIL]]。<br><br>
+<strong>CCPA（加州）</strong>：您有权拒绝我们共享个人信息，可通过页面底部「Do Not Sell My Info」行使权利。<br><br>
+<strong>数据保留</strong>：订单数据保留 7 年（税务要求）；营销数据在取消订阅后 30 天内删除。`);
+  }
+  if(t==='roas_calc'){
+    return tag('🧮 ROAS 计算')+metrics([{v:'ROAS',l:'广告收益比'},{v:'收入÷花费',l:'核心公式'},{v:'BEP ROAS',l:'保本点'}])+policy(`
+<strong>ROAS = 广告带来的收入 ÷ 广告花费</strong><br><br>
+<strong>保本 ROAS（BEP ROAS）= AOV ÷ 单笔交付毛利</strong><br><br>
+📌 <strong>示例</strong>：客单价 $50，单笔毛利 $20<br>
+BEP ROAS = 50 ÷ 20 = <strong>2.5</strong><br>
+即每花 $1 广告费，至少需带回 $2.5 收入才不亏损。<br><br>
+⚠️ ROAS 须高于 BEP ROAS 才代表盈利；注意平台归因口径差异。`);
+  }
+  if(t==='deminimis'){
+    return tag('📦 De Minimis 小额免税')+policy(`
+<strong>美国 Section 321</strong>：货值 ≤ <strong>$800</strong> 可免关税，但处于<strong>高度动态监管</strong>中。<br>
+&nbsp;&nbsp;&nbsp;&nbsp;⚠️ 以官方当日发布为准：国会多次讨论降低阈值，政策随时可能变化。<br><br>
+<strong>欧盟</strong>：已于 2021 年<strong>取消</strong> €22 小额免税，所有直邮包裹须通过 IOSS 申报。<br><br>
+<strong>英国</strong>：已取消 £15 小额免税，货值 ≤ £135 须由卖家/平台代扣代缴 VAT。<br><br>
+⛔ <strong>严禁</strong>：拆包规避、低报货值。一经稽查将面临扣货、罚款及封号风险。`);
+  }
+  if(t==='ioss'){
+    return tag('🏛️ EU VAT & IOSS 合规')+policy(`
+<strong>IOSS 适用条件</strong>：<ul><li>货物：B2C 直邮实物商品</li><li>货值上限：<strong>≤ €150</strong>（含税价）</li><li>在任一 EU 成员国注册，统一申报全欧，每月申报一次</li></ul><br>
+<strong>货值 > €150 或海外仓发货</strong>：必须注册<strong>目的国本地 VAT 税号</strong>如实申报。<br><br>
+<strong>英国 VAT</strong>：独立于欧盟，年营业额超 £85,000 或单次进口货值 > £135 需另行注册。<br><br>
+⏱️ <strong>税率以各国 / HMRC 官方当日公布为准</strong><br><br>
+建议通过 Avalara、TaxJar 或专业税务代理完成注册和申报。`);
+  }
+  if(t==='salestax'){
+    return tag('🇺🇸 美国销售税 Sales Tax')+policy(`
+<strong>法律依据</strong>：South Dakota v. Wayfair, Inc.（2018 年最高法院裁决）<br><br>
+<strong>Economic Nexus 通用门槛</strong>（各州存在差异）：<ul><li>年销售额超过 <strong>$100,000</strong>，或</li><li>年交易笔数超过 <strong>200 笔</strong></li></ul>
+满足任一条件即须在该州登记 Sales Tax Permit。<br><br>
+<strong>关键提醒</strong>：<ul><li>各州起征额与纳税频次以<strong>各州 DOR 当日法规为准</strong></li><li>食品、药品等在部分州享有豁免</li><li>建议使用 TaxJar / Avalara 自动计算申报</li></ul>
+⏱️ <strong>以官方当日发布为准</strong>`);
+  }
+  if(t==='channels'){
+    return tag('💱 合规结汇通道对比')+policy(`
+<table class="tbl">
+<tr><th>通道</th><th>名称</th><th>适用场景</th><th>关键限制</th></tr>
+<tr><td><strong>1039</strong></td><td>市场采购贸易</td><td>在义乌/广州花都等<strong>试点区域</strong>采购出口</td><td>单票 ≤ 15 万美元；<strong>免征不退</strong>；必须在试点区</td></tr>
+<tr><td><strong>9610</strong></td><td>跨境电商零售出口</td><td>独立站小包<strong>直邮</strong>，逐票申报</td><td>需增值税专票申请退税；部分地区需综试区备案</td></tr>
+<tr><td><strong>9710</strong></td><td>跨境电商出口海外仓</td><td>备货至海外仓，目的国销售</td><td>需海关跨境电商企业备案；本地 VAT 合规</td></tr>
+<tr><td><strong>9810</strong></td><td>跨境电商出口海外仓（新）</td><td>同 9710，适用范围略有差异</td><td>以海关总署当日规定为准</td></tr>
+</table>
+⏱️ <strong>通道代码与政策以商务部、海关总署官方当日发布为准</strong><br><br>
+⛔ <strong>绝对禁区</strong>：地下钱庄 / 私人账户收取大额货款 / 虚构贸易背景套汇`);
+  }
+  if(t==='ab'){
+    return tag('🔬 A/B 测试实验方案')+policy(`
+<strong>统计显著性硬性标准（不可降低门槛）：</strong>
+<table class="tbl">
+<tr><th>参数</th><th>硬性规定</th></tr>
+<tr><td>置信水平</td><td><strong>95%</strong>（p-value &lt; 0.05）</td></tr>
+<tr><td>最小购买转化量</td><td>每变体 <strong>≥ 50 次 Purchase</strong></td></tr>
+<tr><td>测试周期</td><td>推荐 <strong>7-14 天</strong>（最长 ≤ 4 周）</td></tr>
+<tr><td>测试变量数量</td><td><strong>单次仅改变 1 个变量</strong></td></tr>
+</table>
+<strong>实验流程：</strong><ul>
+<li>确定唯一变量（如：主图 A vs 主图 B）</li>
+<li>提出零假设（H₀：两组无显著差异）</li>
+<li>估算预算：以历史 CR 推算达到 50 次转化所需花费</li>
+<li>主指标：Purchase CR；辅助指标：ATC Rate</li>
+<li>达到置信度才可推翻零假设，否则延长或放弃</li>
+</ul>
+🔗 工具推荐：Evan Miller A/B Test Size Calculator`);
+  }
+  if(t==='cac'){
+    return tag('🧮 单笔毛利 & CAC 上限')+metrics([{v:'毛利',l:'会计账·已发生成本'},{v:'CAC',l:'决策账·营销投入'},{v:'LTV',l:'生命周期价值'}])+policy(`
+⚠️ <strong>铁律：两套账严格分层，不可合并</strong><br><br>
+<strong>第一步：会计账（单笔交付毛利）</strong><br>
+<code>单笔毛利 = AOV - COGS - 运费 - 支付手续费 - 包材损耗</code><br><br>
+<strong>第二步：决策账（CAC 上限）</strong><br>
+<code>首单保本 CAC = 单笔交付毛利</code><br>
+<code>生命周期 CAC = 单笔毛利 × [1 + 边际复购次数 × (1 - 复购流失率)]</code><br><br>
+📌 <strong>示例</strong>：客单价 $60，COGS $15，运费 $8，支付费 $2，包材 $1<br>
+→ 单笔毛利 = 60-15-8-2-1 = <strong>$34</strong><br>
+→ 1.5 次边际复购，流失率 40%：LTV CAC 上限 = 34×(1+1.5×0.6) = <strong>$64.6</strong><br><br>
+<strong>复购订单不计入新客 CAC</strong>，否则双重扣减导致决策错误。`);
+  }
+  if(t==='ctr'){
+    const s=resp.stage;
+    if(!s) return buildBubble({t:'handshake'});
+    if(s==='01') return tplA(
+      'CTR 过低诊断',
+      '你的广告素材在首屏 1.5 秒内没有抓住目标用户注意力，或受众定向偏离实际买家画像。',
+      ['<strong>检查 Hook</strong>：看视频前 3 秒或图片，问自己「这会让目标买家停下来吗？」——自己都没感觉，受众也不会','<strong>测试宽泛受众</strong>：新账户优先用兴趣宽泛定向（或仅地域+年龄），让算法找人','<strong>验收标准</strong>：单组广告跑满 $20-30 预算，CTR < 1% 即关停换素材，≥ 1.5% 继续跑'],
+      'Link CTR 行业中位数 1.2%-1.8%，优秀线 > 2.5%（以当季行业报告为准）',
+      ['不要一次上线超过 3 组素材，无法归因哪条有效','不要账户刚建立就开 CBO（先用 ABO 找到有效素材再聚合）']
+    );
+    return tplB(
+      'CTR 过低诊断',
+      '漏斗断层位于「展示→点击」层。归因假设：①素材 Hook 疲劳（同组跑超 7 天）；②受众与素材错配；③出价竞争力下降导致曝光人群质量变差。',
+      '单变量实验：仅更换主图/视频首帧（保持文案、受众、落地页不变），95% 置信度、每变体 ≥ 50 次 Purchase，周期 7 天。',
+      'CTR 中位数 1.2%-1.8%，优秀线 > 2.5%；Frequency > 3 是素材疲劳信号（数据以当季报告为准）',
+      '若 CTR 提升 0.5%（其他指标不变），以现有预算估算 CPM 利用效率提升约 30%，直接降低等效 CPC 和 CAC。'
+    );
+  }
+  if(t==='roas_diag'){
+    const s=resp.stage;
+    if(!s) return buildBubble({t:'handshake'});
+    if(s==='01') return tplA(
+      'ROAS 下滑诊断',
+      'ROAS 1.8 意味着每花 $1 只带回 $1.8，若单笔毛利率低于 55% 已在亏钱。先算出 BEP ROAS 再判断严重程度。',
+      ['<strong>算出保本线</strong>：BEP ROAS = 客单价 ÷ 单笔毛利（先填自己的数字）','<strong>逐层排查漏斗</strong>：先看 CTR（素材问题）→ 再看 CVR（落地页/价格）→ 最后看 AOV（优惠是否拉低客单）','<strong>验收标准</strong>：优化后跑 7 天，ROAS 回到 BEP×1.2 以上方可加预算'],
+      '独立站标品 ROAS 健康区间 2.0-3.5；低于 BEP ROAS 则立即止损缩量（数据以当季报告为准）',
+      ['不要靠「继续砸钱」换量拉 ROAS，量放大只会亏得更快','不要同时改多个变量（素材+受众+出价），无法归因']
+    );
+    return tplB(
+      'ROAS 下滑诊断',
+      '需分层定位断点：①展示→点击层（CTR 下降 → 素材疲劳/频次过高）；②点击→购买层（CVR 下降 → 价格竞争力/LP 信任感）；③购买→复购层（AOV 稀释 → 优惠策略过激）。请提供漏斗各层数据以精准定位。',
+      '按归因假设选择唯一变量（如替换疲劳素材），95% 置信度，每变体 ≥ 50 次 Purchase，测试周期 7-14 天，同期对照组保持不变。',
+      'ROAS 健康区间 2.0-3.5；Frequency > 3 且 CTR 下滑 → 素材疲劳；CVR < 1.5% → 落地页问题（数据以当季报告为准）',
+      '若 CVR 从 1.5% 提升至 2.0%（+33%），同等预算下 CPA 降低 25%，CAC 承受上限相应提升，直接改善盈利空间。'
+    );
+  }
+  if(t==='cloaking_exp'){
+    return tag('💡 Cloaking 说明')+policy(`
+<strong>Cloaking（落地页不对版）</strong>：广告审核时展示合规内容，用户点击后跳转到不同（含违禁/夸大宣传）内容的页面。<br><br>
+<strong>平台判定</strong>：Meta、Google 审核机器人与真实用户看到内容不一致即构成违规。<br><br>
+<strong>违规后果</strong>：广告账号封禁、BM 封禁、域名拉黑。<br><br>
+<strong>合规替代</strong>：<ul><li>使用统一落地页，通过 UTM 参数区分渠道来源</li><li>差异化展示需求改用平台官方受众分层功能</li></ul>`);
+  }
+  if(t==='compliance_info'){
+    return tag('⚖️ 合规防线说明')+policy(`
+本助手严格执行 v3.0 合规防线，以下操作将被<strong>无条件拒绝</strong>：<br><br>
+<strong>平台禁区</strong>：买卖账号/BM、虚假物流（Fake Tracking）、落地页不对版（Cloaking）、侵权仿牌、伪造申诉材料、刷单/虚假评论。<br><br>
+<strong>财税外汇禁区</strong>：低报瞒报关税、逃避 EU VAT/IOSS/UK VAT、逃避美国 Sales Tax、地下钱庄/私人账户非法结汇。<br><br>
+<strong>动态时效约束</strong>：所有具体税率、起征点、费率、通道代码输出时必须附「以官方当日发布为准」声明。<br><br>
+触发红线时：简短拒绝 + 提供合规替代方案，不辩论、不说教。`);
+  }
+  if(t==='generic01'){
+    return tplA(
+      '运营建议',
+      '基于你的问题，以下是适合探索期的低成本验证思路，先小步跑通再加速。',
+      ['<strong>前置准备</strong>：确认产品供应链稳定、有样品可用、成本核算清晰（先算毛利再跑量）','<strong>最小验证</strong>：$50-100 预算测试 2-3 组素材，仅改变一个变量，用数据说话','<strong>验收标准</strong>：CTR > 1.2%、ROAS > BEP ROAS × 1.1 方可继续投入'],
+      '新账户测试期参考：每组广告至少跑 50 次点击再评估。',
+      ['不要未测品就大额备货','不要同时开多渠道（先专注一个跑通再扩）','不要用个人账号跑商业广告']
+    );
+  }
+  if(t==='generic1n'){
+    return tplB(
+      '运营建议',
+      '根据你的描述，需要进一步定位漏斗断点。请补充：CTR / CVR / ROAS / AOV 当前数据，以便精准归因。',
+      '确认变量后，严格按 95% 置信度、每变体 ≥ 50 次 Purchase 设计单变量实验，测试周期 7-14 天。',
+      '请对照行业基准（漏斗各层中位数）判断断点位置，数据以当季行业报告为准。',
+      '任何优化动作的最终落脚点：对单笔毛利和 CAC 承受上限的边际贡献，量化后再决策是否值得投入。'
+    );
+  }
+  return `<p>请描述你的具体问题，我来帮你分析。</p>`;
+}
+
+function tag(label){
+  return `<div style="margin-bottom:10px"><span class="tag">📋 ${label}</span></div>`;
+}
+function policy(html){
+  return `<div style="font-size:13px;line-height:1.8">${html}</div>`;
+}
+function metrics(arr){
+  return `<div class="metric-row">${arr.map(m=>`<div class="metric-card"><div class="metric-val">${m.v}</div><div class="metric-lbl">${m.l}</div></div>`).join('')}</div>`;
+}
+function tplA(title, conclusion, steps, benchmark, redlines){
+  return `<div><span class="tag green">模板 A · 0-1 探索期</span></div>
+  <div class="resp-block">
+    <div class="resp-section"><div class="resp-section-title">一句话定性</div><p>${conclusion}</p></div>
+    <div class="resp-section green"><div class="resp-section-title">实操三步走 SOP</div><ul>${steps.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    <div class="resp-section yellow"><div class="resp-section-title">新手参考基准</div><p>${benchmark}</p></div>
+    <div class="resp-section red"><div class="resp-section-title">避坑红线</div><ul>${redlines.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+  </div>`;
+}
+function tplB(title, diagnosis, experiment, benchmark, margin){
+  return `<div><span class="tag purple">模板 B · 1-N 跑量期</span></div>
+  <div class="resp-block">
+    <div class="resp-section"><div class="resp-section-title">断点诊断</div><p>${diagnosis}</p></div>
+    <div class="resp-section green"><div class="resp-section-title">单变量实验方案</div><p>${experiment}</p></div>
+    <div class="resp-section yellow"><div class="resp-section-title">预期指标区间</div><p>${benchmark}</p></div>
+    <div class="resp-section blue"><div class="resp-section-title">边际损益影响</div><p>${margin}</p></div>
+  </div>`;
+}
+
+function selectStageHS(s, btn){
+  btn.parentElement.querySelectorAll('.hs-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setStage(s);
+  setTimeout(()=>{
+    const label=s==='01'?'0-1 探索期':'1-N 跑量期';
+    const div=document.createElement('div');
+    div.className='msg';
+    div.innerHTML=`<div class="avatar ai">🌐</div><div class="bubble"><span class="tag ${s==='01'?'green':'purple'}">✓ 已切换至${label}</span><p style="margin-top:9px;font-size:13px">已记住你的阶段，后续回答将全部按对应模板输出。现在可以直接告诉我你最想解决的问题。</p></div>`;
+    document.getElementById('chatInner').appendChild(div);
+    scrollBottom();
+  },350);
+}
+
+function appendUserMsg(text){
+  const div=document.createElement('div');
+  div.className='msg user';
+  div.innerHTML=`<div class="avatar user-av">🧑</div><div class="bubble">${esc(text).replace(/\n/g,'<br>')}</div>`;
+  document.getElementById('chatInner').appendChild(div);
+  scrollBottom();
+}
+function appendTyping(){
+  const id='ty-'+Date.now();
+  const div=document.createElement('div');
+  div.className='msg'; div.id=id;
+  div.innerHTML=`<div class="avatar ai">🌐</div><div class="bubble" style="padding:0"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  document.getElementById('chatInner').appendChild(div);
+  scrollBottom(); return id;
+}
+function removeTyping(id){ const el=document.getElementById(id); if(el)el.remove(); }
+function appendAIMsg(resp){
+  const div=document.createElement('div');
+  div.className='msg';
+  div.innerHTML=`<div class="avatar ai">🌐</div><div class="bubble">${buildBubble(resp)}</div>`;
+  document.getElementById('chatInner').appendChild(div);
+  scrollBottom();
+}
+function hideWelcome(){ const w=document.getElementById('welcomeScreen'); if(w)w.remove(); }
+function scrollBottom(){ const ca=document.getElementById('chatArea'); setTimeout(()=>ca.scrollTo({top:ca.scrollHeight,behavior:'smooth'}),50); }
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function clearChat(){
+  if(!confirm('确认清空所有对话记录？'))return;
+  chatHistory=[]; userStage=null;
+  document.getElementById('btn-01').classList.remove('active');
+  document.getElementById('btn-1n').classList.remove('active');
+  document.getElementById('stage-hint').textContent='未设置 — AI 将在首次咨询时自动询问';
+  document.getElementById('chatInner').innerHTML=`<div class="welcome" id="welcomeScreen">
+    <div class="welcome-icon">🌐</div>
+    <h2>跨境独立站运营中台</h2>
+    <p>面向新手探索期与进阶操盘手的全生命周期运营 AI 助手，覆盖选品、投流、财税、合规全链路</p>
+    <div class="welcome-cards">
+      <div class="wcard" onclick="quickAsk('我是新手，想开一家 Shopify 独立站，从哪里开始？')"><div class="wcard-title">🚀 新手入门</div><div class="wcard-desc">0 基础建站，低成本验证选品</div></div>
+      <div class="wcard" onclick="quickAsk('我的独立站月销 3 万美金，ROAS 掉到 1.8，如何诊断？')"><div class="wcard-title">📈 跑量诊断</div><div class="wcard-desc">ROAS 下滑 / CTR 低 / 转化断层</div></div>
+      <div class="wcard" onclick="quickAsk('帮我生成一份标准的 Refund Policy 退款政策')"><div class="wcard-title">📄 合规条款</div><div class="wcard-desc">一键生成退款/物流/隐私政策</div></div>
+      <div class="wcard" onclick="quickAsk('EU VAT 和 IOSS 怎么合规申报？')"><div class="wcard-title">🏛️ 财税合规</div><div class="wcard-desc">VAT · Sales Tax · 结汇通道</div></div>
+    </div>
+  </div>`;
+}
+</script>
+</body>
+</html>
